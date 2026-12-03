@@ -1,0 +1,30 @@
+name: Refresh Live Questors
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency:
+  group: refresh
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Read the Questors sheet
+        env:
+          SHEET_ID: ${{ vars.SHEET_ID }}
+        run: node collect.mjs
+      - name: Publish changes
+        if: always()
+        run: |
+          git config user.name "america-house-live bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add questors.json
+          git diff --cached --quiet || (git commit -m "Refresh Live Questors" && git push)

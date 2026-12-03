@@ -38,7 +38,14 @@ async function sheet(tab) {
   return parseCsv(await r.text());
 }
 
-const pick = (row, ...names) => { for (const n of names) for (const k of Object.keys(row)) if (k.includes(n)) return row[k]; return ''; };
+// Find a column by name. Exact header wins, then a header that contains the word;
+// `skip` stops e.g. "questors name" from being read as the quest column.
+const pick = (row, names, skip = []) => {
+  const keys = Object.keys(row).filter(k => k && !skip.some(s => k.includes(s)));
+  for (const n of names) { const k = keys.find(k => k === n); if (k) return row[k]; }
+  for (const n of names) { const k = keys.find(k => k.includes(n)); if (k) return row[k]; }
+  return '';
+};
 const yes = v => !/^(no|n|false|0|hide|hidden)$/i.test(String(v || '').trim());
 const handleOf = v => String(v || '').trim().replace(/^https?:\/\/(www\.)?(instagram|tiktok|youtube)\.com\/@?/i, '').replace(/^@+/, '').replace(/[/?#].*$/, '').toLowerCase();
 function isoDate(v) {
@@ -53,8 +60,8 @@ function isoDate(v) {
 async function questors() {
   const rows = await sheet('Questors'), out = [], problems = [];
   for (const [i, r] of rows.entries()) {
-    if (!yes(pick(r, 'show'))) continue;
-    const q = { name: pick(r, 'name'), handle: handleOf(pick(r, 'instagram', 'handle')), platform: 'instagram', quest: pick(r, 'quest', 'doing').replace(/^day\s*\d*\s*of\s*/i, ''), startDate: isoDate(pick(r, 'day 1', 'start')) };
+    if (!yes(pick(r, ['show']))) continue;
+    const q = { name: pick(r, ['name']), handle: handleOf(pick(r, ['instagram', 'handle'])), platform: 'instagram', quest: pick(r, ['quest', 'doing'], ['name']).replace(/^day\s*(\d+|x|n)?\s*of\s*/i, ''), startDate: isoDate(pick(r, ['day 1', 'start'])) };
     if (!q.name || !/^[a-z0-9._]{1,30}$/.test(q.handle) || !q.quest || !q.startDate) { problems.push(`Questors row ${i + 2}`); continue; }
     out.push(q);
   }

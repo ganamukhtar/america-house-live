@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-03T00:00:00.000Z",
+  "updatedAt": "2026-12-03T15:25:41.165Z",
   "questors": [
     {
-      "name": "Marianne Serbyn",
-      "handle": "buildnewamerica",
+      "name": "Dr. Marianne Serbyn",
+      "handle": "drserbyn",
       "platform": "instagram",
       "quest": "building a new America",
       "startDate": "2026-11-09"
@@ -13,7 +13,7 @@
       "name": "Mack Canady",
       "handle": "basedlegos",
       "platform": "instagram",
-      "quest": "posting every day until we have world peace",
+      "quest": "creating world peace",
       "startDate": "2026-11-13"
     }
   ]
